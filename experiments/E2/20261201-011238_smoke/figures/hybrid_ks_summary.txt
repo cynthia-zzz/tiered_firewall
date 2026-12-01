@@ -1,0 +1,3 @@
+KS tests (scan vs analytic; non-edges and edges per saved set): 124
+p < 0.05: 0 (expected by chance: 6.2)
+min p: 0.0955

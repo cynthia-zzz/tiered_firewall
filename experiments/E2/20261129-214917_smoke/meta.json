@@ -1,0 +1,19 @@
+{
+  "config_source": "sim\\configs\\e2_smoke.yaml",
+  "command": "python.exe -m sim.run sim/configs/e2_smoke.yaml",
+  "git": {
+    "commit": "5896cc25afe24313be93aadcf24cf5c9c4bf7580",
+    "dirty": true
+  },
+  "versions": {
+    "python": "3.13.2",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "matplotlib": "3.11.2",
+    "yaml": "6.0.4",
+    "platform": "Windows-11-10.0.26300-SP0"
+  },
+  "start": "2026-11-29T21:49:18",
+  "end": "2026-11-29T21:56:33",
+  "runtime_s": 434.7
+}

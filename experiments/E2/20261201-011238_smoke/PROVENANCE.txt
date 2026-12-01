@@ -1,0 +1,9 @@
+Trial smoke run (E2), generated 2026-12-01 01:12 into a scratch directory and copied here
+on 2026-12-01 so it is kept.
+
+- Code: uncommitted working tree on top of 5896cc2 (meta.json git.dirty = true); this is
+  the version that introduced the IW 32-bit floor accounting (eps = q + (1-q) eps_bloom) and
+  the sim-only rotating_wide state. It is committed in the commit that adds this file.
+- figures/ were rendered at that time; later plot changes (keyed states as markers only,
+  IW-floor annotation) are not reflected. Re-render with `python -m sim.plot <this dir> --out <new dir>`.
+- Hybrid check: 124 KS tests, 0 with p < 0.05 (6.2 expected by chance), min p 0.0955.

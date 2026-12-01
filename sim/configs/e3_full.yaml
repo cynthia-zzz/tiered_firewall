@@ -1,0 +1,20 @@
+# E3: connections c needed to detect a targeted edge (attacker Z2), one curve per eps.
+# Template: edit here; every run freezes a copy into experiments/E3/<timestamp>_<desc>/.
+# Background traffic is random flows (not the E2 graph): E3 isolates the per-edge test.
+exp_id: E3
+desc: full
+seed: 20261130
+
+firewall:
+  k: 3
+  k_f: 2                           # attacker queries both live filters; eps = union FPR
+
+e3:
+  hash: iw                         # iw (prototype; FPR floor n/2^32) or wide (sim-only, no floor)
+  m_bits: 1048576                  # bits per filter (power of two); background n set per eps
+  eps_targets: [1.0e-1, 1.0e-2, 1.0e-3, 1.0e-4, 1.0e-5, 1.0e-6]
+  c_values: [1, 2, 3, 4, 6, 8, 11, 16, 22, 32, 45, 64, 90, 128, 180, 256, 360, 512]
+  fpr: 0.01                        # one-sided; z = 2.33 for the c* overlay
+  n_scan_trials: 200               # real hash-scan trials per (eps, c); also for empirical FPR
+  src_ports: {lo: 32768, hi: 60999}   # S = 28,232
+  dest_ports: {443: 0.85, 80: 0.10, 53: 0.03, 22: 0.02}   # TODO-cite (same mix as E2)

@@ -1,0 +1,64 @@
+exp_id: E2
+desc: smoke
+seed: 20261129
+n_reps: 1
+workload:
+  n_hosts: 50
+  n_dests: 2000
+  dest_zipf_s: 1.0
+  dest_ports:
+    443: 0.85
+    80: 0.1
+    53: 0.03
+    22: 0.02
+  host_degree:
+    dist: lognormal
+    mu: 3.0
+    sigma: 1.0
+  conns_per_edge:
+  - name: light
+    dist: zipf_trunc
+    s: 2.0
+    max: 1000
+  - name: mid
+    dist: zipf_trunc
+    s: 1.5
+    max: 1000
+  - name: heavy
+    dist: lognormal
+    mu: 2.0
+    sigma: 1.5
+  src_ports:
+    lo: 32768
+    hi: 60999
+firewall:
+  k: 3
+  k_f: 2
+  epoch_s: 3600
+  m_grid:
+    min_log2: 10
+    max_log2: 32
+    eps_band:
+    - 3.0e-07
+    - 0.2
+  states:
+  - exact
+  - rotating
+  - rotating_wide
+  - keyed_c1
+  - keyed_c2
+  - none
+  keyed:
+    eps_targets:
+    - 0.1
+    - 0.001
+    - 1.0e-05
+    n_reps: 1
+attack:
+  level: Z1
+  top_k_dests: 200
+  scan_subsample: 1000
+  scan_subsample_keyed: 200
+  edge_alternative: c1
+  fpr: 0.01
+  top_n: 100

@@ -4,6 +4,10 @@ Guidance for AI coding agents (Codex, Claude Code, etc.) working in this repo.
 Human-facing docs live in README.md. If anything here conflicts with an explicit
 instruction from Cynthia in the current session, follow Cynthia.
 
+**Before starting any task, read `docs/THESIS_CONTEXT.md`.** It records the
+threat model, decisions already made, verified facts about the prototype, the
+simulator spec, and remaining deadlines. Update it when a decision changes.
+
 ## What this project is
 
 Senior thesis (Princeton ECE 498/499, advisors Prateek Mittal and Jennifer Rexford),

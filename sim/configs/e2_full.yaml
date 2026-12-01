@@ -1,0 +1,56 @@
+# E2: leakage vs perimeter FPR (eps), per firewall state, attacker Z1.
+# Template: edit here; every run freezes a copy into experiments/E2/<timestamp>_<desc>/.
+#
+# Caveats (also stated in sim/README.md; repeat them in the report):
+#  * Z1's prior uses the TRUE destination popularity of the generator. This is optimistic for
+#    the attacker, hence conservative for privacy.
+#  * `exact` is an exact log of ALL flows in W (upper bound), not live connections only.
+#  * The IW filter (no rotation) is omitted: built from the single window W = k_f * epoch_s it
+#    is identical to `rotating`. Its difference (retained history) is E6.
+#  * `keyed_c1` / `keyed_c2` use a sim-only BLAKE2b PRF; there is no eBPF counterpart. They
+#    are sanity checks on a reduced grid. keyed_c1 is the RATIONAL C1 attacker (ignores the
+#    filter: combined = prior, dAUC = 0); results.csv also has delta_auc_naive_c1, a
+#    diagnostic for a naive attacker that applies the c = 1 LR to wrong-key counts.
+#  * `rotating_wide` uses a SIM-ONLY 64-bit-state hash (no 32-bit floor). The IW hash (`rotating`)
+#    cannot go below eps ~ n / 2^32 (all k hash functions derive from one 32-bit state); its m grid
+#    stops at that floor, and rotating_wide continues the curve below it.
+#  * Parameters marked TODO-cite are placeholders to be replaced with published measurements.
+exp_id: E2
+desc: full
+seed: 20261129
+n_reps: 5                          # independent graphs (seed, seed+1, ...); each graph is shared
+                                   # by all conns_per_edge settings (common random numbers)
+
+workload:
+  n_hosts: 500                     # TODO-cite
+  n_dests: 10000                   # TODO-cite
+  dest_zipf_s: 1.0                 # TODO-cite  (destination index == popularity rank)
+  dest_ports: {443: 0.85, 80: 0.10, 53: 0.03, 22: 0.02}   # one service port per dest; TODO-cite
+  host_degree: {dist: lognormal, mu: 3.0, sigma: 1.0}     # distinct dests per host; TODO-cite
+  conns_per_edge:                  # E2 is run once per entry on the same graph; c capped at S
+    - {name: light, dist: zipf_trunc, s: 2.0, max: 1000}  # TODO-cite
+    - {name: mid,   dist: zipf_trunc, s: 1.5, max: 1000}  # TODO-cite
+    - {name: heavy, dist: lognormal, mu: 2.0, sigma: 1.5} # TODO-cite
+  src_ports: {lo: 32768, hi: 60999}   # Linux default ephemeral range, S = 28,232; uniform,
+                                      # without replacement per edge
+
+firewall:
+  k: 3                             # hash functions (matches prototype)
+  k_f: 2                           # live rotating filters; W = k_f * epoch_s
+  epoch_s: 3600
+  # Bits PER FILTER. The sim indexes bits with h & (m - 1) like the eBPF program, so m is a
+  # power of two. Every power of two in [2^min_log2, 2^max_log2] whose predicted union eps
+  # (rep-0 flow counts) lies in eps_band is run; chosen values are saved to m_grid.json.
+  # Figures use eps_actual measured on each snapshot.
+  m_grid: {min_log2: 10, max_log2: 32, eps_band: [3.0e-7, 0.2]}
+  states: [exact, rotating, rotating_wide, keyed_c1, keyed_c2, none]
+  keyed: {eps_targets: [1.0e-1, 1.0e-3, 1.0e-5], n_reps: 3}   # reduced grid: sanity checks
+
+attack:
+  level: Z1
+  top_k_dests: 1000                # candidates = all hosts x top-K destinations by popularity
+  scan_subsample: 3000             # stratified (~half true edges) real hash scan; rest analytic
+  scan_subsample_keyed: 300        # keyed scan is pure-Python BLAKE2b (~2.5 us/port)
+  edge_alternative: c1             # Z1 LR uses the minimal alternative c = 1
+  fpr: 0.01                        # operating point for precision/recall
+  top_n: 100                       # precision at top-N
