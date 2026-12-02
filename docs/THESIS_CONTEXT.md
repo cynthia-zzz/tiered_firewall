@@ -178,9 +178,9 @@ Optional validation against a public anonymized trace (e.g., MAWI).
 | E1 | Simulator matches kernel? | Done |
 | E2 | Leakage vs ε per state and attacker | Done 2026-12-01 (see results summary below) |
 | E3 | Connections needed for edge detection | Done 2026-12-01 (see results summary below) |
-| E4 | Effect of source-port entropy S | Fall if time |
+| E4 | Effect of source-port entropy S | Spring |
 | E5 | Repeated snapshots | Spring |
-| E6 | Rotation bounds recoverable age | Fall if time |
+| E6 | Rotation bounds recoverable age | Spring |
 | E7 | Runtime cost | Spring |
 
 **Central figure:** x = perimeter leak rate ε, y = edge AUC advantage, one curve per

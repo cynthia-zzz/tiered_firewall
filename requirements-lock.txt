@@ -1,0 +1,12 @@
+# Exact versions used for the fall results (tag fall-results-2026-12-01).
+# Runtime packages: from the "versions" block of every experiments/*/*/meta.json (all identical).
+# Test-only packages (pytest, scikit-learn): from the project .venv used to run the test suite.
+# Python 3.13.2.
+#   python -m venv .venv && .venv/Scripts/python -m pip install -r requirements-lock.txt   (Windows)
+#   python3 -m venv .venv && .venv/bin/pip install -r requirements-lock.txt                (Linux)
+numpy==2.5.5
+scipy==1.18.1
+matplotlib==3.11.2
+PyYAML==6.0.4
+pytest==9.2.0
+scikit-learn==1.9.1

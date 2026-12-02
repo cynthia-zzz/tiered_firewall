@@ -19,6 +19,8 @@ python -m venv .venv
 .venv/Scripts/python -m sim.plot experiments/E2/<run_dir>    # -> <run_dir>/figures/
 .venv/Scripts/python -m sim.plot <run_dir> --only poster --out <run_dir>/figures_poster
 .venv/Scripts/python -m sim.tables experiments/E2/<run_dir>  # -> figures/headline_table.{csv,md}
+.venv/Scripts/python -m sim.tables experiments/E2/<run_dir> --memory   # -> figures/memory_table.{csv,md}
+.venv/Scripts/python -m sim.robust <robust_run> <full_run>    # -> <robust_run>/figures/ (Zipf-s robustness)
 ```
 
 Each run directory holds a frozen `config.yaml`, `meta.json` (git commit + dirty flag,
@@ -37,7 +39,8 @@ existing directories; plots are made only from saved files.
 | `metrics.py` | AUC (mid-rank), ΔAUC, normalized ΔAUC, precision/recall at 1% FPR, precision at top 100 |
 | `e3.py` | E3: Z2 targeted test, power vs c per ε (analytic + real scans) |
 | `run.py`, `config.py`, `plot.py` | Runner (`--jobs N`), config validation, figures (report + `--only poster`) |
-| `tables.py` | E2 headline table: metrics interpolated in log ε per rep, mean ± sd |
+| `tables.py` | E2 headline table: metrics interpolated in log ε per rep, mean ± sd |; memory table (bits per stored flow per leakage target)
+| `robust.py` | Robustness summary across workload variants (figure + table) |
 
 ## The IW hash has a 32-bit floor
 

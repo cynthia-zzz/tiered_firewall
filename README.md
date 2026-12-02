@@ -31,7 +31,7 @@ designed to bound that leakage while preserving correct filtering?
 | eBPF/XDP prototype (SYN / SYN-ACK handling) | Working (IW) |
 | IW evaluation: false-positive rate, exact-tier load | Done (IW) |
 | Threat model and compromise classes | In progress (thesis) |
-| Offline graph-reconstruction simulator | Planned, Fall 2026 |
+| Offline graph-reconstruction simulator (`sim/`) | Done, Fall 2026: E1–E3 complete, tag `fall-results-2026-12-01` (see [Simulator results](#simulator-results-fall-2026)) |
 | Bloom filter epoch rotation, TC egress insertion | Planned |
 | Full TCP lifecycle, keyed/PRF state, gateway placement | Planned, Spring 2027 |
 
@@ -69,6 +69,9 @@ docs/
   test_bloom_configs_m.md      Bloom size sweep, n = 1000 (IW Table 3)
   test_bloom_configs_n.md      flow-count sweep, m = 2^12 bits (IW Table 4)
 test_outputs/          IW results: map dumps, simulator output, figures
+sim/                   offline reconstruction simulator (Python; no root, no kernel); see sim/README.md
+experiments/           thesis simulator runs: experiments/<exp_id>/<timestamp>_<desc>/
+docs/THESIS_CONTEXT.md decisions, metric definitions and results summary for the thesis
 ```
 
 ## Requirements
@@ -76,6 +79,9 @@ test_outputs/          IW results: map dumps, simulator output, figures
 Linux with XDP support, root access, `clang`, `libbpf` (+ `libelf`), `bpftool`,
 `iproute2`, Python 3 with `scapy`; for plots: `pandas`, `numpy`, `matplotlib`,
 `matplotx`.
+
+The simulator (`sim/`) needs none of the above: any OS, Python 3.13, and the packages in
+`requirements.txt` (exact versions used for the fall results: `requirements-lock.txt`).
 
 ## Quick start
 
@@ -187,6 +193,48 @@ The only result still in git history is for a 2^12-bit filter
 `python3 scripts/plot_results.py` regenerates `test_outputs/fig_m.png` and
 `fig_n.png`. The values are currently hard-coded in the script, copied from
 `test_outputs/test_bloom_configs/results/`.
+
+## Simulator results (Fall 2026)
+
+Status: E1 (simulator matches the kernel's Bloom filter bit for bit), E2 (leakage vs ε per
+firewall state) and E3 (connections needed to detect one edge) are done. Results are tagged
+`fall-results-2026-12-01`. Decisions, metric definitions and a results summary are in
+[`docs/THESIS_CONTEXT.md`](docs/THESIS_CONTEXT.md) §7; simulator details in
+[`sim/README.md`](sim/README.md).
+
+| Experiment | Run directory | Current figures / tables |
+|---|---|---|
+| E2 | `experiments/E2/20261201-021649_full/` | `figures_v2/` (report), `figures_poster_v2/` (poster), `figures/headline_table.md`, `figures/memory_table.md` |
+| E2 robustness (Zipf s) | `experiments/E2/20261202-131616_robust/` | `figures/fig_e2_robust_norm.*`, `figures/robust_table.md` |
+| E3 | `experiments/E3/20261201-031458_full/` | `figures_v4/` (report), `figures_poster_v2/` (poster) |
+
+Each run directory holds its frozen `config.yaml`, `meta.json` (commit, package versions),
+`results.csv` and a `PROVENANCE.txt` listing which figure folders are current.
+
+Regenerate figures and tables from the saved results (no simulation; after
+`pip install -r requirements-lock.txt`). `--out` must name a new directory:
+
+```bash
+python -m pytest sim/tests -q                                   # includes E1 (kernel dumps)
+python -m sim.plot experiments/E2/20261201-021649_full --only main   --out <new dir>   # E2 report
+python -m sim.plot experiments/E2/20261201-021649_full --only poster --out <new dir>   # E2 poster
+python -m sim.tables experiments/E2/20261201-021649_full            # headline table (into figures/)
+python -m sim.tables experiments/E2/20261201-021649_full --memory   # memory table (into figures/)
+python -m sim.robust experiments/E2/20261202-131616_robust experiments/E2/20261201-021649_full
+python -m sim.plot experiments/E3/20261201-031458_full --only main   --out <new dir>   # E3 report
+python -m sim.plot experiments/E3/20261201-031458_full --only poster --out <new dir>   # E3 poster
+```
+
+The table commands refuse to overwrite existing files. Rerunning a simulation from scratch:
+`python -m sim.run sim/configs/<config>.yaml --jobs 2` (E2 full run: about 1 hour on a laptop).
+
+Known issues (details in `sim/README.md`):
+- `precision_at_top100_*` in the saved E2 results used a single random tie-break and is not
+  reliable; per-candidate scores were not saved, so it cannot be recomputed. Not used in any
+  figure. Fixed in code for future runs.
+- IW hash only: in the hybrid-simulation check, real scans run ~1% above the analytic model in
+  the Bloom term at moderate ε, a second symptom of the hash's shared 32-bit state (the first is
+  its false-positive floor n/2^32). Measured effect on ΔAUC ≤ 0.0012.
 
 ## Documents
 
