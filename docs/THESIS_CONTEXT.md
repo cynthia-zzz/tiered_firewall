@@ -1,18 +1,18 @@
 # Thesis context (handoff for coding agents and new sessions)
 
-Last updated: 2026-11-29. Keep this file current; it is the single source of
+Last updated: 2026-12-01. Keep this file current; it is the single source of
 truth for decisions made so far. Read AGENTS.md first for repo rules.
 
 ## 1. Where things live
 
 | Thing | Location | Status |
 |---|---|---|
-| Interim report (master copy) | Overleaf project (LaTeX: `main.tex`, `chapters/`, `references.bib`) | Chapters 1–7 drafted; 8–10 are TODO |
+| Interim report (master copy) | Overleaf project (LaTeX: `main.tex`, `chapters/`, `references.bib`) | Chapters 1–8 drafted; 9–10 are TODO |
 | Earlier report draft | Doc "ECE 498 Interim Report — Draft" | Superseded by Overleaf; do not edit |
 | IW report | ECE 399 report, April 2026 (cited as `zhang2026iw`) | Final |
 | Prototype | `bpf/`, `user/loader.c`, `scripts/` | IW state; see gaps in §5 |
 | Reproduction notes | `docs/test_*.md`, `docs/functionality_demo_trace.md` | Current |
-| Simulator | `sim/` | E1 test in `sim/tests/test_fidelity.py`; E2/E3 in progress |
+| Simulator | `sim/` | E1, E2, E3 done (tag `fall-results-2026-12-01`); see §7 Results summary |
 
 ## 2. Deadlines
 
@@ -300,9 +300,10 @@ candidates = hosts × top-1000 destinations (coverage 0.69), prior-only AUC 0.81
 - **Current report figures** (cite these; all regenerated from saved results):
   `experiments/E2/20261201-021649_full/figures_v2/fig_e2_delta_auc_norm.{pdf,png}`,
   `experiments/E2/20261201-021649_full/figures_v2/fig_e2_delta_auc.{pdf,png}`,
-  `experiments/E3/20261201-031458_full/figures_v3/fig_e3_power.{pdf,png}`. Poster:
+  `experiments/E3/20261201-031458_full/figures_v4/fig_e3_power.{pdf,png}`. Poster:
   `experiments/E2/20261201-021649_full/figures_poster_v2/fig_e2_poster_delta_auc_norm.*`,
-  `experiments/E3/20261201-031458_full/figures_poster/fig_e3_poster.*`.
+  `experiments/E3/20261201-031458_full/figures_poster_v2/fig_e3_poster.*`. Tag
+  `fall-results-2026-12-01` points to c69c47c (the commit with these figures; not pushed).
 - **E3:** connections needed for ≥ 50% detection power at 1% FPR: ε = 1e-1 → ~180,
   1e-2 → 45, 1e-3 → 16, 1e-4 → 6, 1e-5 → 3, 1e-6 → 2 (grid values). Real scans match the
   analytic power within 0.05; empirical FPR ≤ 0.02 with 200 trials.
@@ -327,9 +328,9 @@ candidates = hosts × top-1000 destinations (coverage 0.69), prior-only AUC 0.81
 
 ## 8. Remaining fall tasks
 
-1. Build simulator; run E2, E3 → two figures (target Dec 1; poster needs them by Dec 4).
+1. ~~Build simulator; run E2, E3~~ (done 2026-12-01).
 2. Source-by-source citation check (Cynthia).
-3. Results chapter + abstract results sentence (Dec 1–3).
+3. Results chapter drafted 2026-12-01 (`chapters/08_results.tex`); abstract results sentence still TODO.
 4. Poster update in Canva (Dec 2–6); printing request Dec 8 noon.
 5. Chapters 9–10, acknowledgments, AI-use statement (Dec 8–13).
 6. Fresh-eyes reviews: poster Dec 5, report Dec 12. Submit Dec 15.
@@ -345,3 +346,28 @@ Filić CCS'22, Tirmazi'25) · pan-privacy (Dwork ICS'10; Alaggan PoPETs'18
 Pan-Private BLIP is for distinct counting, not membership) · operational precedent
 (SPIE, SURFnet DNS Bloom filters). Gap: enforcement state that must stay correct,
 after-the-fact compromise, graph-level leakage, ε as both privacy knob and security leak.
+
+## 10. Writing notes for poster and report (decided 2026-12-01)
+
+- **32-bit floor framing.** The floor is not a privacy feature; it only limits how low ε can go.
+  A perimeter using the IW hash can never block more than 1 − n/2^32 of unsolicited traffic.
+  Because leakage depends on ε alone, the hash changes only which ε are reachable and at what
+  memory cost: well above the floor both hashes need essentially the same m; near the floor the
+  IW hash needs extra bits to push the Bloom term down; below it, only a wide hash reaches ε at
+  all (checked against saved results 2026-12-01). Poster wording: "The prototype hash cannot reach
+  ε below ≈ n/2^32; with a wider hash, leakage continues to rise toward the exact-log bound."
+- **Where it goes in the report:** Ch. 6 subsection (prototype hash floor, `sec:floor`); Ch. 7
+  firewall-states list (sim-only wide-hash state) and ε accounting q + (1 − q)·ε_bloom; Ch. 8
+  E2 figure annotation and §8.3.1.
+- **Keyed C1 framing.** C1's zero leakage comes from the key, not from the Bloom filter's
+  approximation: a keyed exact table would also hide its entries from a C1 attacker. The
+  filter's distinctive value is protection that survives key loss (C2), bounded retention and
+  small memory. Say this in Ch. 8 and Ch. 9.
+- **Headline numbers:** quote only the headline table (§7 Results summary), never earlier
+  eyeballed values. Heavy vs light ratio: use raw ΔAUC (≈ 3–5× at ε = 1e-3 and 1e-2).
+- **E3 discreteness:** the continuous c* underestimates the 50% point for ε ≤ 1e-4 (3.9 vs 4.8,
+  1.2 vs 2.3, 0.4 vs 1.5). An edge used once cannot be confirmed at 1% FPR for any ε ≥ 1e-6 (the
+  E3 range; measured minimum 2). Below ε ≈ 3.6e-7 (S·ε ≤ 0.01, so a non-edge matches no port with
+  probability ≥ 99%), the threshold drops to t = 0 and one connection suffices. The §6 table's
+  "1" at ε = 1e-6 is the continuous approximation.
+
