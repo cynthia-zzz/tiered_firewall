@@ -25,3 +25,10 @@ sim/metrics.py now computes the exact expectation under random tie-breaking (fut
 Added 2026-12-01 (derived from results.csv only, no rerun):
   figures/headline_table.{csv,md}   python -m sim.tables <this dir>
   figures_poster/                   python -m sim.plot <this dir> --only poster --out ...
+
+Figures, current versions (2026-12-01; from results.csv only, no rerun):
+  figures_v2/          CURRENT report figures. IW-floor label per panel = mean n/2^32 over graphs,
+                       2 significant figures (light 1.8e-5, mid 9.4e-5, heavy 9.1e-5); the earlier
+                       1-sig-fig label read "9e-5" for both mid and heavy.
+  figures_poster_v2/   CURRENT poster figure (same label fix).
+  figures/, figures_poster/   superseded (kept unchanged).

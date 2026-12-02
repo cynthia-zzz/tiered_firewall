@@ -80,9 +80,9 @@ def fig_e2(rows, out, metric="delta_auc", ylabel="Edge AUC advantage over prior 
             q = float(np.mean(floors))
             ax.axvline(q, color=STATE_STYLE["rotating"]["color"], linestyle=(0, (2, 2)),
                        linewidth=1.2)
-            ax.annotate(f"IW floor\nn/2³² ≈ {q:.0e}", xy=(q, 0.45), xycoords=("data", "axes fraction"),
+            ax.annotate(f"IW floor {q:.1e}".replace("e-0", "e-"), xy=(q, 0.04), xycoords=("data", "axes fraction"),
                         xytext=(4, 0), textcoords="offset points", fontsize=7.5, color=INK,
-                        va="bottom", ha="left")
+                        va="bottom", ha="left", rotation=90)
         ax.set_xscale("log")
         ax.set_title(f"conns per edge: {conn}", color=INK, fontsize=10)
         ax.set_xlabel("Perimeter FPR ε (union of live filters)", color=INK)
@@ -98,9 +98,11 @@ def fig_e2(rows, out, metric="delta_auc", ylabel="Edge AUC advantage over prior 
              f"E2, attacker Z1; same graphs across panels (common random numbers). Mean ± sd over "
              f"{n_main} graph(s); keyed states: reduced grid, {n_keyed} graph(s).\n"
              "C1 attacker lacks the key and ignores the filter (combined = prior, ΔAUC = 0); "
-             "IW filter omitted: within one window W it equals the rotating filter (see E6).",
+             "IW filter omitted: within one window W it equals the rotating filter (see E6). "
+             "IW floor label = mean n/2³² over graphs."
+             + ("\nNormalized ΔAUC = ΔAUC / (1 − AUC_prior)." if metric == "delta_auc_norm" else ""),
              fontsize=8, color=MUTED, va="top")
-    fig.tight_layout(rect=(0, 0.1, 1, 0.93))
+    fig.tight_layout(rect=(0, 0.1, 1, 0.91))
     for ext in ("png", "pdf"):
         fig.savefig(os.path.join(out, f"fig_e2_{metric}.{ext}"), dpi=200, bbox_inches="tight")
     plt.close(fig)
@@ -271,7 +273,7 @@ def fig_e2_poster(rows, out, metric="delta_auc_norm"):
             if floors:
                 q = float(np.mean(floors))
                 ax.axvline(q, color=STATE_STYLE["rotating"]["color"], linestyle=(0, (2, 2)), linewidth=1.8)
-                ax.annotate("IW floor " + _short_e(q), xy=(q, 0.08),
+                ax.annotate(f"IW floor {q:.1e}".replace("e-0", "e-"), xy=(q, 0.08),
                             xycoords=("data", "axes fraction"), xytext=(5, 0),
                             textcoords="offset points", ha="left", va="bottom", rotation=90,
                             color=INK)
@@ -363,7 +365,7 @@ def main(argv=None):
             fig_e3_poster(rows, out)
     elif rows[0]["exp_id"] == "E2":
         fig_e2(rows, out)
-        fig_e2(rows, out, "delta_auc_norm", "Normalized ΔAUC = ΔAUC / (1 − AUC_prior)")
+        fig_e2(rows, out, "delta_auc_norm", "Normalized ΔAUC")
         for s in ("rotating", "keyed_c2", "keyed_c1"):
             fig_validation(a.run_dir, out, s)
         ks = ks_summary(a.run_dir)

@@ -284,8 +284,25 @@ candidates = hosts × top-1000 destinations (coverage 0.69), prior-only AUC 0.81
   Leakage is negligible at ε ≥ 1e-2 and approaches the exact-log bound by ε ≈ 1e-6. At equal
   ε, heavier per-edge traffic leaks more (supports "hides rare edges, leaks frequent ones").
   ΔAUC vs ε is one curve for the IW, sim-only 64-bit and keyed-C2 hashes; the IW hash cannot
-  go below its floor n/2^32 (≈ 2e-5 light, 9e-5 mid/heavy at this scale). C1 (no key):
-  state-only AUC 0.495–0.504, ΔAUC 0 by construction.
+  go below its floor n/2^32. Measured floor (min–max over 5 graphs; mean): light
+  1.6e-5–1.8e-5 (1.8e-5), mid 8.9e-5–1.0e-4 (9.4e-5), heavy 8.5e-5–9.7e-5 (9.1e-5). Heavy's
+  floor is slightly below mid's because heavy stores fewer flows per window (mean 389k vs
+  405k): its connections-per-edge distribution has a heavier typical edge (median 8 vs 2;
+  45% vs 23% of edges with ≥ 10 connections) but a lower mean (23.3 vs 24.2), since mid's
+  Zipf tail puts more connections on a few very busy edges. The setting names describe the
+  typical edge, not total volume. C1 (no key): state-only AUC 0.495–0.504, ΔAUC 0 by
+  construction.
+- **No practical gain at the 1%-FPR operating point for leaky filters:** at ε = 1e-2,
+  combined precision at 1% FPR (0.38–0.39) equals prior-only precision (0.39) in all three
+  settings, so the snapshot gives the attacker no practical gain there; the same holds for
+  light at ε = 1e-3 (0.39 vs 0.39). (Recall at that operating point moves only from 0.25 to
+  0.26–0.28.) Gains appear from ε ≈ 1e-4 down (precision 0.45–0.54 at 1e-4; 0.56–0.65 at 1e-5).
+- **Current report figures** (cite these; all regenerated from saved results):
+  `experiments/E2/20261201-021649_full/figures_v2/fig_e2_delta_auc_norm.{pdf,png}`,
+  `experiments/E2/20261201-021649_full/figures_v2/fig_e2_delta_auc.{pdf,png}`,
+  `experiments/E3/20261201-031458_full/figures_v3/fig_e3_power.{pdf,png}`. Poster:
+  `experiments/E2/20261201-021649_full/figures_poster_v2/fig_e2_poster_delta_auc_norm.*`,
+  `experiments/E3/20261201-031458_full/figures_poster/fig_e3_poster.*`.
 - **E3:** connections needed for ≥ 50% detection power at 1% FPR: ε = 1e-1 → ~180,
   1e-2 → 45, 1e-3 → 16, 1e-4 → 6, 1e-5 → 3, 1e-6 → 2 (grid values). Real scans match the
   analytic power within 0.05; empirical FPR ≤ 0.02 with 200 trials.
