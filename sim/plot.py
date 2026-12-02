@@ -190,14 +190,14 @@ def fig_e3(rows, out):
         ax.plot(c, [float(r["power_analytic"]) for r in R], color=col, linewidth=2, label=lab)
         ax.plot(c, [float(r["power_scan"]) for r in R], color=col, linestyle="none", marker="o",
                 markersize=5, markerfacecolor="white", markeredgewidth=1.5)
-        cstar = float(R[0]["c_star_z"])
+        cstar = c_star(int(R[0]["S"]), eps, z)     # recomputed; saved c_star_z may predate fix
         if cstar >= c.min():
             ax.plot([cstar], [0.5], marker="x", color=col, markersize=9, markeredgewidth=2)
     ax.plot([], [], color=MUTED, linewidth=2, label="analytic power")
     ax.plot([], [], color=MUTED, linestyle="none", marker="o", markerfacecolor="white",
             label=f"real hash scan ({rows[0]['n_scan_trials']} trials/point)")
     ax.plot([], [], color=MUTED, linestyle="none", marker="x", markersize=8,
-            label=f"c* = {z:.2f}·√(Sε(1−ε)) at power 0.5")
+            label=f"c* = {z:.2f}·√(Sε(1−ε))/(1−ε) ≈ power 0.5")
     ax.set_xscale("log")
     ax.set_ylim(-0.02, 1.02)
     ax.set_xlabel("connections c on the targeted edge in W", color=INK)
@@ -211,6 +211,124 @@ def fig_e3(rows, out):
     for ext in ("png", "pdf"):
         fig.savefig(os.path.join(out, f"fig_e3_power.{ext}"), dpi=200, bbox_inches="tight")
     plt.close(fig)
+
+
+def c_star(S: int, eps: float, z: float) -> float:
+    """Same as sim.e3.c_star (kept local so plotting has no simulator imports)."""
+    return z * np.sqrt(S * eps * (1.0 - eps)) / (1.0 - eps)
+
+
+# ------------------------------------------------------------------------------ poster figures
+# 8 in wide, every text element >= 14 pt, legend below, no caption (caption goes on the poster).
+
+POSTER_PT = 14
+POSTER_LABEL = {
+    "rotating": "Bloom, prototype (IW) hash",
+    "rotating_wide": "Bloom, 64-bit hash (sim-only)",
+    "keyed_c2": "Keyed, key leaked (C2)",
+    "keyed_c1": "Keyed, no key (C1)",
+}
+
+
+def _poster_rc():
+    return matplotlib.rc_context({"font.size": POSTER_PT, "axes.titlesize": POSTER_PT,
+                                  "axes.labelsize": POSTER_PT, "xtick.labelsize": POSTER_PT,
+                                  "ytick.labelsize": POSTER_PT, "legend.fontsize": POSTER_PT})
+
+
+def _short_e(x: float) -> str:
+    return f"{x:.0e}".replace("e-0", "e-")
+
+
+def fig_e2_poster(rows, out, metric="delta_auc_norm"):
+    conns = list(dict.fromkeys(r["conn_setting"] for r in rows))
+    with _poster_rc():
+        fig, axes = plt.subplots(1, len(conns), figsize=(8, 4.6), sharey=True, sharex=True,
+                                 squeeze=False)
+        for ax, conn in zip(axes[0], conns):
+            R = [r for r in rows if r["conn_setting"] == conn]
+            for state, ls, lab, col in (("exact", "--", "Exact log", INK),
+                                        ("none", ":", "Nothing stored", MUTED)):
+                v = [float(r[metric]) for r in R if r["state"] == state]
+                if v:
+                    ax.axhline(np.mean(v), color=col, linestyle=ls, linewidth=2, label=lab)
+            for state in ("rotating", "rotating_wide", "keyed_c2", "keyed_c1"):
+                st = STATE_STYLE[state]
+                by_m = defaultdict(lambda: ([], []))
+                for r in R:
+                    if r["state"] == state:
+                        by_m[r["m_bits"]][0].append(float(r["eps_actual"]))
+                        by_m[r["m_bits"]][1].append(float(r[metric]))
+                if not by_m:
+                    continue
+                pts = sorted((np.mean(e), np.mean(y)) for e, y in by_m.values())
+                e, y = map(np.array, zip(*pts))
+                sparse = state.startswith("keyed")
+                ax.plot(e, y, color=st["color"], marker=st["marker"], markersize=9 if sparse else 7,
+                        linewidth=0 if sparse else 2.5, label=POSTER_LABEL[state],
+                        zorder=2 if sparse else 3)
+            floors = [float(r["eps_floor"]) for r in R if r["state"] == "rotating" and r.get("eps_floor")]
+            if floors:
+                q = float(np.mean(floors))
+                ax.axvline(q, color=STATE_STYLE["rotating"]["color"], linestyle=(0, (2, 2)), linewidth=1.8)
+                ax.annotate("IW floor " + _short_e(q), xy=(q, 0.08),
+                            xycoords=("data", "axes fraction"), xytext=(5, 0),
+                            textcoords="offset points", ha="left", va="bottom", rotation=90,
+                            color=INK)
+            ax.set_xscale("log")
+            ax.set_xticks([1e-1, 1e-3, 1e-5])
+            ax.set_title(conn, color=INK)
+            _style(ax)
+        axes[0][0].set_xlim(0.5, 2e-7)            # shared x, inverted: left = leaky
+        axes[0][0].set_ylabel("Normalized ΔAUC" if metric == "delta_auc_norm" else "ΔAUC", color=INK)
+        h, l = axes[0][0].get_legend_handles_labels()
+        want = ("Exact log", "Nothing stored", POSTER_LABEL["rotating"], POSTER_LABEL["rotating_wide"],
+                POSTER_LABEL["keyed_c2"], POSTER_LABEL["keyed_c1"])
+        order = [l.index(x) for x in want if x in l]
+        fig.supxlabel("Perimeter false-positive rate ε", color=INK, fontsize=POSTER_PT)
+        fig.tight_layout()
+        fig.legend([h[i] for i in order], [l[i] for i in order], loc="upper center", ncol=2,
+                   frameon=False, bbox_to_anchor=(0.5, 0.0), handlelength=2.2, columnspacing=1.2)
+        for ext in ("png", "pdf"):
+            fig.savefig(os.path.join(out, f"fig_e2_poster_{metric}.{ext}"), dpi=300, bbox_inches="tight")
+        plt.close(fig)
+
+
+def fig_e3_poster(rows, out):
+    by_eps = defaultdict(list)
+    for r in rows:
+        by_eps[int(r["eps_index"])].append(r)
+    z = float(rows[0]["z"])
+    with _poster_rc():
+        fig, ax = plt.subplots(figsize=(8, 5.0))
+        for i, (ei, R) in enumerate(sorted(by_eps.items())):
+            R = sorted(R, key=lambda r: int(r["c"]))
+            col = EPS_RAMP[min(i, len(EPS_RAMP) - 1)]
+            c = np.array([int(r["c"]) for r in R])
+            eps = float(R[0]["eps_actual"])
+            ax.plot(c, [float(r["power_analytic"]) for r in R], color=col, linewidth=2.5,
+                    label="ε = " + _short_e(eps))
+            ax.plot(c, [float(r["power_scan"]) for r in R], color=col, linestyle="none", marker="o",
+                    markersize=7, markerfacecolor="white", markeredgewidth=1.8)
+            cs = c_star(int(R[0]["S"]), eps, z)
+            if cs >= c.min():
+                ax.plot([cs], [0.5], marker="x", color=col, markersize=12, markeredgewidth=2.5)
+        ax.plot([], [], color=MUTED, linewidth=2.5, label="analytic")
+        ax.plot([], [], color=MUTED, linestyle="none", marker="o", markerfacecolor="white",
+                markersize=7, label="hash scan")
+        ax.plot([], [], color=MUTED, linestyle="none", marker="x", markersize=10,
+                markeredgewidth=2.5, label="c* (≈50% power)")
+        ax.set_xscale("log")
+        ax.set_ylim(-0.02, 1.02)
+        ax.set_xlabel("connections c on the targeted edge", color=INK)
+        ax.set_ylabel("detection power (FPR ≤ 1%)", color=INK)
+        _style(ax)
+        fig.tight_layout()
+        fig.legend(*ax.get_legend_handles_labels(), loc="upper center", bbox_to_anchor=(0.5, 0.0),
+                   ncol=3, frameon=False, handlelength=1.8, columnspacing=1.0)
+        for ext in ("png", "pdf"):
+            fig.savefig(os.path.join(out, f"fig_e3_poster.{ext}"), dpi=300, bbox_inches="tight")
+        plt.close(fig)
 
 
 def ks_summary(run_dir) -> dict:
@@ -232,11 +350,18 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("run_dir")
     ap.add_argument("--out")
+    ap.add_argument("--only", choices=["all", "main", "poster"], default="all",
+                    help="main = report figures, poster = poster figures only")
     a = ap.parse_args(argv)
     out = a.out or os.path.join(a.run_dir, "figures")
     os.makedirs(out, exist_ok=bool(a.out))      # default dir: never overwrite
     rows = load_rows(a.run_dir)
-    if rows[0]["exp_id"] == "E2":
+    if a.only == "poster":
+        if rows[0]["exp_id"] == "E2":
+            fig_e2_poster(rows, out)
+        else:
+            fig_e3_poster(rows, out)
+    elif rows[0]["exp_id"] == "E2":
         fig_e2(rows, out)
         fig_e2(rows, out, "delta_auc_norm", "Normalized ΔAUC = ΔAUC / (1 − AUC_prior)")
         for s in ("rotating", "keyed_c2", "keyed_c1"):

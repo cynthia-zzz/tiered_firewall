@@ -46,12 +46,23 @@ def test_at_fpr_all_ties():
     assert r["ties_neg"] == 190 and r["ties_pos"] == 10
 
 
-def test_precision_at_top_tiebreak_fixed_seed():
+def test_precision_at_top_expected_under_ties():
+    # 50 positives above the cutoff; 50 more slots from a tied block of 200 with 100 positives
     s = np.r_[np.full(50, 5.0), np.full(200, 1.0)]
     lab = np.r_[np.ones(50, bool), np.arange(200) < 100]
-    p1 = metrics.precision_at_top(s, lab, 100, np.random.default_rng(7))
-    p2 = metrics.precision_at_top(s, lab, 100, np.random.default_rng(7))
-    assert p1 == p2 and 0.5 < p1 < 1.0
+    assert metrics.precision_at_top(s, lab, 100) == (50 + 50 * 0.5) / 100
+    # identical scores -> identical value (the old sampled version could differ)
+    assert metrics.precision_at_top(s.copy(), lab, 100) == metrics.precision_at_top(s, lab, 100)
+    # no ties: plain precision
+    s2 = np.arange(10, dtype=float)
+    lab2 = np.arange(10) >= 7
+    assert metrics.precision_at_top(s2, lab2, 3) == 1.0
+    # matches the Monte Carlo average of random tie-breaks
+    r = np.random.default_rng(3)
+    s3 = r.integers(0, 4, 400).astype(float)
+    lab3 = r.random(400) < 0.3
+    mc = np.mean([lab3[np.lexsort((r.random(400), -s3))[:100]].mean() for _ in range(4000)])
+    assert abs(mc - metrics.precision_at_top(s3, lab3, 100)) < 0.005
 
 
 def test_state_llr_c1_alternative():

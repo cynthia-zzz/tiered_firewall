@@ -15,7 +15,10 @@ Setup per target eps:
   * Power(c) by real hash scan: n_scan_trials fresh target pairs per c; each inserts its c
     flows (distinct source ports, random epochs) into a COPY of the background filter, then
     scans all S ports. Empirical FPR: the same with c = 0.
-  * Overlay: c* = z * sqrt(S eps (1 - eps)) with z = Phi^{-1}(1 - fpr) (2.33 at 1%), roughly
+  * Overlay: c* = z * sqrt(S eps (1 - eps)) / (1 - eps) with z = Phi^{-1}(1 - fpr) (2.33 at 1%).
+    The edge's own c ports always match, replacing c ports that would have matched at rate eps,
+    so the mean shifts by c (1 - eps), hence the 1 / (1 - eps). (Before 2026-12-01 the saved
+    c_star_z omitted it; plots recompute c* from eps_actual, S and z.) Roughly
     where power crosses 50%; the S6 table in THESIS_CONTEXT used z = 3.
 """
 from __future__ import annotations
@@ -56,6 +59,11 @@ def null_threshold(S: int, eps: float, fpr: float) -> tuple[int, float]:
     while t > 0 and stats.binom.sf(t - 1, S, eps) <= fpr:
         t -= 1
     return t, float(stats.binom.sf(t, S, eps))
+
+
+def c_star(S: int, eps: float, z: float) -> float:
+    """Connections at which the edge's mean count exceeds the null mean by z null sds."""
+    return z * np.sqrt(S * eps * (1.0 - eps)) / (1.0 - eps)
 
 
 def power_analytic(c: int, S: int, eps: float, t: int) -> float:
@@ -123,8 +131,8 @@ def run_eps(args):
             "power_analytic": power_analytic(c, S, eps, t),
             "power_scan": float((xs > t).mean()), "n_scan_trials": n_trials,
             "min_x_minus_c_scan": int((xs - c).min()),
-            "c_star_z": z * np.sqrt(S * eps * (1 - eps)), "z": z,
-            "c_star_z3": 3.0 * np.sqrt(S * eps * (1 - eps)),
+            "c_star_z": c_star(S, eps, z), "z": z,
+            "c_star_z3": c_star(S, eps, 3.0),
         })
     print(f"[E3] eps_target={eps_target:g} eps={eps:.3g} t={t} achieved_fpr={achieved:.4f} "
           f"emp_fpr={rows[0]['empirical_fpr_scan']:.3f}", flush=True)

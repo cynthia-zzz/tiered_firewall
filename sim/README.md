@@ -17,6 +17,8 @@ python -m venv .venv
 ```bash
 .venv/Scripts/python -m sim.run sim/configs/e2_smoke.yaml    # -> experiments/E2/<timestamp>_smoke/
 .venv/Scripts/python -m sim.plot experiments/E2/<run_dir>    # -> <run_dir>/figures/
+.venv/Scripts/python -m sim.plot <run_dir> --only poster --out <run_dir>/figures_poster
+.venv/Scripts/python -m sim.tables experiments/E2/<run_dir>  # -> figures/headline_table.{csv,md}
 ```
 
 Each run directory holds a frozen `config.yaml`, `meta.json` (git commit + dirty flag,
@@ -34,7 +36,8 @@ existing directories; plots are made only from saved files.
 | `attacks.py` | Z1 candidates, stratified hybrid counts, c = 1 log-LR, prior log-odds |
 | `metrics.py` | AUC (mid-rank), ΔAUC, normalized ΔAUC, precision/recall at 1% FPR, precision at top 100 |
 | `e3.py` | E3: Z2 targeted test, power vs c per ε (analytic + real scans) |
-| `run.py`, `config.py`, `plot.py` | Runner (`--jobs N`), config validation, figures |
+| `run.py`, `config.py`, `plot.py` | Runner (`--jobs N`), config validation, figures (report + `--only poster`) |
+| `tables.py` | E2 headline table: metrics interpolated in log ε per rep, mean ± sd |
 
 ## The IW hash has a 32-bit floor
 
@@ -50,6 +53,20 @@ floor alone (≈ 2.6 at n = 400k flows, S = 28,232). The sim uses this ε everyw
 attacker LR, analytic draws); results.csv has `eps_bloom` and `eps_floor` separately.
 `rotating_wide` is a sim-only 64-bit-state hash without the floor, used to continue E2 below
 it. Tests: `tests/test_floor.py`.
+
+A second symptom of the same shared 32-bit state: in the hybrid check, real IW-hash scans run
+~1% above the analytic draws in the Bloom term at moderate ε (KS excess in E2 full run:
+26/210 IW tests vs 3/210 for the 64-bit hash). Measured impact on ΔAUC ≤ 0.0012
+(recomputed with all-analytic counts; see the E2 run's PROVENANCE.txt).
+
+## Known issues
+
+- `precision_at_top100_*` in runs before 2026-12-01 used a single random tie-break, which
+  dominates when many candidates share a prior score. Per-candidate scores are not saved, so
+  those columns cannot be recomputed; do not use them in figures. `metrics.precision_at_top`
+  now returns the exact expectation under random tie-breaking.
+- `c_star_z` in E3 runs before 2026-12-01 omits the 1/(1 − ε) factor; `plot.py` recomputes
+  c* = z·sqrt(Sε(1−ε))/(1−ε) from eps_actual, S and z.
 
 ## Caveats to state with every result
 

@@ -46,13 +46,24 @@ def at_fpr(scores: np.ndarray, label: np.ndarray, fpr: float = 0.01) -> dict:
 
 
 def precision_at_top(scores: np.ndarray, label: np.ndarray, top: int,
-                     rng: np.random.Generator) -> float:
-    """Fraction of the `top` highest-scoring candidates that are true edges; ties at the
-    cutoff broken uniformly at random (fixed-seed rng)."""
+                     rng: np.random.Generator | None = None) -> float:
+    """EXPECTED fraction of true edges among the `top` highest-scoring candidates under
+    uniformly random tie-breaking, computed exactly (no sampling): positives strictly above
+    the cutoff score, plus the needed number of slots times the positive share of the tied
+    block at the cutoff. (Changed 2026-12-01: the earlier version sampled one random
+    tie-break, which dominated the result when many candidates share a prior score.)
+    `rng` is accepted for backward compatibility and ignored."""
     scores = np.asarray(scores, dtype=float)
-    tiebreak = rng.random(len(scores))
-    order = np.lexsort((tiebreak, -scores))    # primary: score desc; secondary: random
-    return float(np.asarray(label, dtype=bool)[order[:top]].mean())
+    label = np.asarray(label, dtype=bool)
+    top = min(int(top), len(scores))
+    if top == 0:
+        return float("nan")
+    v = np.sort(scores)[::-1][top - 1]           # cutoff score
+    above = scores > v
+    tie = scores == v
+    need = top - int(above.sum())
+    exp_pos = float((above & label).sum()) + need * float((tie & label).sum()) / float(tie.sum())
+    return exp_pos / top
 
 
 def edge_metrics(prior_s, state_s, comb_s, label, n_true_edges: int,

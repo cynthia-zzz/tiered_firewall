@@ -11,3 +11,17 @@ hash (rotating: 26/210; rotating_wide 3/210; keyed_c1 2/54; keyed_c2 2/54): real
 collisions match q = n/2^32 (8.8e-5 vs 9.3e-5); the Bloom-only term is ~1% above fill^k.
 Impact on the headline metric, recomputed with scanned counts replaced by their analytic draws:
 dAUC changes by +0.0001 .. +0.0012 (worst: mid r1 m = 2^24, 0.0711 vs 0.0699).
+
+Interpretation (2026-12-01): the IW-hash KS excess is a second symptom of the IW hash's shared
+32-bit state (the first is the FPR floor n/2^32): its k positions are functions of one 32-bit
+value, so the Bloom term for port scans runs ~1% above fill^k. Measured dAUC impact <= 0.0012.
+
+Known issue: precision_at_top100_{combined,prior} in results.csv used ONE random tie-break and
+is dominated by ties among candidates with identical prior scores (e.g. none / keyed_c1 rows
+show combined != prior although the scores are identical). Per-candidate scores were not
+saved, so the column cannot be recomputed; it is left as is and must not be used in figures.
+sim/metrics.py now computes the exact expectation under random tie-breaking (future runs).
+
+Added 2026-12-01 (derived from results.csv only, no rerun):
+  figures/headline_table.{csv,md}   python -m sim.tables <this dir>
+  figures_poster/                   python -m sim.plot <this dir> --only poster --out ...

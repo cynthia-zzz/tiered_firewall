@@ -110,12 +110,15 @@ Edges vs flows: testing one edge means testing all S candidate source ports
 (Linux default range 32768–60999, S = 28,232).
 
 - P(false edge) = 1 − (1 − ε)^S
-- Non-edge match count ≈ Binomial(S, ε); an edge with c connections adds ≈ c.
-- Edge detectable at ~z sd when c ≳ z·sqrt(S·ε·(1 − ε)).
+- Non-edge match count ≈ Binomial(S, ε); an edge with c connections has c + Binomial(S − c, ε),
+  i.e. its mean is higher by c·(1 − ε) (its own c ports always match, replacing c ports that
+  would have matched at rate ε).
+- Edge detectable at ~z sd when c ≳ z·sqrt(S·ε·(1 − ε)) / (1 − ε) (corrected 2026-12-01;
+  the 1/(1 − ε) matters only at large ε).
 
 | ε | P(false edge) | FP ports (mean ± sd) | conns to stand out (z = 3) |
 |---|---|---|---|
-| 0.14 | ≈ 1.00 | 3953 ± 58 | ~175 |
+| 0.14 | ≈ 1.00 | 3953 ± 58 | ~200 |
 | 1e-3 | ≈ 1.00 | 28 ± 5 | ~16 |
 | 1e-4 | 0.94 | 2.8 ± 1.7 | ~5 |
 | 1e-6 | 0.03 | ~0 | 1 |
@@ -173,8 +176,8 @@ Optional validation against a public anonymized trace (e.g., MAWI).
 | ID | Question | Status |
 |---|---|---|
 | E1 | Simulator matches kernel? | Done |
-| E2 | Leakage vs ε per state and attacker | Fall (needed for poster) |
-| E3 | Connections needed for edge detection | Fall (needed for poster) |
+| E2 | Leakage vs ε per state and attacker | Done 2026-12-01 (see results summary below) |
+| E3 | Connections needed for edge detection | Done 2026-12-01 (see results summary below) |
 | E4 | Effect of source-port entropy S | Fall if time |
 | E5 | Repeated snapshots | Spring |
 | E6 | Rotation bounds recoverable age | Fall if time |
@@ -257,9 +260,42 @@ state × attacker level.
 
 - Attacker: Z2 (targeted pair), binomial-null likelihood-ratio test.
 - Figure: detection power at fixed FPR (1%) vs c, one curve per ε, analytic threshold
-  c ≈ z·sqrt(S·ε·(1−ε)) overlaid with z = 2.33 (one-sided 1%; the curves cross ≈ 50% power
-  there). Caption notes the §6 table used z = 3. Binomial null is discrete: report the
-  achieved FPR (≤ 1%), no randomized test.
+  c* = z·sqrt(S·ε·(1−ε))/(1−ε) overlaid with z = 2.33 (one-sided 1%; the curves cross ≈ 50%
+  power there; 1/(1−ε) added 2026-12-01). Caption notes the §6 table used z = 3. Binomial null
+  is discrete: report the achieved FPR (≤ 1%), no randomized test.
+
+### Results summary (fall, tag `fall-results-2026-12-01`)
+
+Runs: E2 `experiments/E2/20261201-021649_full` (5 graphs; keyed states 3 graphs, reduced
+grid); E3 `experiments/E3/20261201-031458_full` (200 real-scan trials per point). Both at
+commit b25ef50 (meta.json "dirty" is a false positive; see PROVENANCE.txt). Synthetic
+workload with TODO-cite parameters: 500 hosts, 10k destinations, ~17.9k true edges, Z1
+candidates = hosts × top-1000 destinations (coverage 0.69), prior-only AUC 0.818.
+
+- **E2 headline** (`figures/headline_table.md`; normalized ΔAUC, mean over graphs, sd ≤ 0.01):
+
+  | ε | light | mid | heavy |
+  |---|---|---|---|
+  | 1e-2 | 0.01 | 0.06 | 0.07 |
+  | 1e-3 | 0.09 | 0.19 | 0.30 |
+  | 1e-4 | 0.35 | 0.48 | 0.69 |
+  | 1e-5 (64-bit hash) | 0.78 | 0.87 | 0.94 |
+
+  Leakage is negligible at ε ≥ 1e-2 and approaches the exact-log bound by ε ≈ 1e-6. At equal
+  ε, heavier per-edge traffic leaks more (supports "hides rare edges, leaks frequent ones").
+  ΔAUC vs ε is one curve for the IW, sim-only 64-bit and keyed-C2 hashes; the IW hash cannot
+  go below its floor n/2^32 (≈ 2e-5 light, 9e-5 mid/heavy at this scale). C1 (no key):
+  state-only AUC 0.495–0.504, ΔAUC 0 by construction.
+- **E3:** connections needed for ≥ 50% detection power at 1% FPR: ε = 1e-1 → ~180,
+  1e-2 → 45, 1e-3 → 16, 1e-4 → 6, 1e-5 → 3, 1e-6 → 2 (grid values). Real scans match the
+  analytic power within 0.05; empirical FPR ≤ 0.02 with 200 trials.
+- **Known issues:**
+  - Hybrid check, IW hash only: real scans ~1% above analytic in the Bloom term at moderate ε
+    (a second symptom of the shared 32-bit state); ΔAUC impact ≤ 0.0012 (measured).
+  - `precision_at_top100_*` in these runs uses one random tie-break and is unreliable when
+    many candidates share a prior score (combined ≠ prior even where scores are identical).
+    Per-candidate scores were not saved, so it cannot be recomputed; fixed in code for future
+    runs (exact expectation under random tie-breaking). Do not use top-100 in any figure.
 
 ### Repo conventions for sim/ (decided 2026-11-29)
 
