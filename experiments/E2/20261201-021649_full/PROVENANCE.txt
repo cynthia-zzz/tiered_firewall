@@ -1,0 +1,13 @@
+Code: exactly commit b25ef50 (committed 2026-12-01 02:16:42; this run started seconds later
+with no edits in between).
+
+meta.json git.dirty = true is a FALSE POSITIVE: sim/run.py checked `git status` AFTER creating
+the run directory, so this run's own new files (config.yaml) counted as uncommitted changes.
+Fixed in sim/run.py (git_info now runs before the run dir is created); results left unedited.
+
+Hybrid check: 528 KS tests, 33 with p < 0.05 (26.4 expected). Excess is concentrated in the IW
+hash (rotating: 26/210; rotating_wide 3/210; keyed_c1 2/54; keyed_c2 2/54): real scans run
+~1-9% above analytic draws at eps ~5e-3..2e-4. Decomposition (mid r1, m = 2^22): exact 32-bit
+collisions match q = n/2^32 (8.8e-5 vs 9.3e-5); the Bloom-only term is ~1% above fill^k.
+Impact on the headline metric, recomputed with scanned counts replaced by their analytic draws:
+dAUC changes by +0.0001 .. +0.0012 (worst: mid r1 m = 2^24, 0.0711 vs 0.0699).

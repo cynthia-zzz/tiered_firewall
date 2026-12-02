@@ -1,0 +1,20 @@
+{
+  "config_source": "sim\\configs\\e2_full.yaml",
+  "command": "python.exe -m sim.run sim/configs/e2_full.yaml --jobs 2",
+  "git": {
+    "commit": "b25ef50d6c4566c1401465616f0103f3a44d0fdf",
+    "dirty": true
+  },
+  "versions": {
+    "python": "3.13.2",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "matplotlib": "3.11.2",
+    "yaml": "6.0.4",
+    "platform": "Windows-11-10.0.26300-SP0"
+  },
+  "jobs": 2,
+  "start": "2026-12-01T02:16:50",
+  "end": "2026-12-01T03:14:54",
+  "runtime_s": 3483.9
+}

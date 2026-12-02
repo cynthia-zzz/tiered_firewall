@@ -235,12 +235,13 @@ def main(argv=None) -> str:
     ap.add_argument("--jobs", type=int, default=1, help="parallel worker processes")
     args = ap.parse_args(argv)
     cfg = config.load(args.config)
+    git = git_info()                        # BEFORE creating the run dir (its files would read as dirty)
     run_dir = make_run_dir(args.out, cfg)
     with open(os.path.join(run_dir, "config.yaml"), "w") as f:
         yaml.safe_dump(cfg, f, sort_keys=False)
     meta = {"config_source": os.path.relpath(os.path.abspath(args.config), REPO),
             "command": " ".join([os.path.basename(sys.executable), "-m", "sim.run", *sys.argv[1:]]),
-            "git": git_info(), "versions": versions(), "jobs": args.jobs,
+            "git": git, "versions": versions(), "jobs": args.jobs,
             "start": dt.datetime.now().isoformat(timespec="seconds")}
     t0 = time.time()
     if cfg["exp_id"] == "E2":

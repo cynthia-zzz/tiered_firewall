@@ -1,0 +1,6 @@
+Code: exactly commit b25ef50 (committed 2026-12-01 02:16:42; this run started seconds later
+with no edits in between).
+
+meta.json git.dirty = true is a FALSE POSITIVE: sim/run.py checked `git status` AFTER creating
+the run directory, so this run's own new files (config.yaml) counted as uncommitted changes.
+Fixed in sim/run.py (git_info now runs before the run dir is created); results left unedited.

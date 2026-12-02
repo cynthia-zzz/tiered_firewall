@@ -186,15 +186,13 @@ def fig_e3(rows, out):
         col = EPS_RAMP[min(i, len(EPS_RAMP) - 1)]
         c = np.array([int(r["c"]) for r in R])
         eps = float(R[0]["eps_actual"])
-        lab = f"ε = {eps:.1g} (t = {R[0]['threshold_t']}, FPR {float(R[0]['achieved_fpr']):.3f})"
+        lab = f"ε = {eps:.1g} (t = {R[0]['threshold_t']}, FPR {float(R[0]["achieved_fpr"]):.2g})"
         ax.plot(c, [float(r["power_analytic"]) for r in R], color=col, linewidth=2, label=lab)
         ax.plot(c, [float(r["power_scan"]) for r in R], color=col, linestyle="none", marker="o",
                 markersize=5, markerfacecolor="white", markeredgewidth=1.5)
         cstar = float(R[0]["c_star_z"])
         if cstar >= c.min():
             ax.plot([cstar], [0.5], marker="x", color=col, markersize=9, markeredgewidth=2)
-        ax.annotate(f"{eps:.0e}", (c[-1], float(R[-1]["power_analytic"])), xytext=(4, 0),
-                    textcoords="offset points", fontsize=7.5, color=INK, va="center")
     ax.plot([], [], color=MUTED, linewidth=2, label="analytic power")
     ax.plot([], [], color=MUTED, linestyle="none", marker="o", markerfacecolor="white",
             label=f"real hash scan ({rows[0]['n_scan_trials']} trials/point)")
@@ -205,7 +203,7 @@ def fig_e3(rows, out):
     ax.set_xlabel("connections c on the targeted edge in W", color=INK)
     ax.set_ylabel(f"detection power at FPR ≤ {float(rows[0]['fpr_target']):.0%}", color=INK)
     _style(ax)
-    ax.legend(loc="upper left", bbox_to_anchor=(1.08, 1.0), frameon=False, fontsize=7.5)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.22), ncol=2, frameon=False, fontsize=7.5)
     fig.text(0.01, 0.995, f"E3, attacker Z2 (targeted pair), S = {int(rows[0]['S']):,} ports, binomial null "
              "(discrete: achieved FPR shown). Overlay uses z = 2.33 (one-sided 1%); "
              "the THESIS_CONTEXT §6 table used z = 3.", fontsize=7.5, color=MUTED, va="top")
