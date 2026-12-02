@@ -1,0 +1,20 @@
+{
+  "config_source": "sim/configs/e2_robust.yaml",
+  "command": "python.exe -m sim.run sim/configs/e2_robust.yaml --jobs 2",
+  "git": {
+    "commit": "21beb5c9d2f979bb57b8ab823421089b5c268d71",
+    "dirty": false
+  },
+  "versions": {
+    "python": "3.13.2",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "matplotlib": "3.11.2",
+    "yaml": "6.0.4",
+    "platform": "Windows-11-10.0.26300-SP0"
+  },
+  "jobs": 2,
+  "start": "2026-12-02T13:16:23",
+  "end": "2026-12-02T14:06:04",
+  "runtime_s": 2980.9
+}

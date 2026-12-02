@@ -1,0 +1,7 @@
+E2 robustness run (destination popularity Zipf s = 0.8 and 1.2; s = 1.0 is the full run
+experiments/E2/20261201-021649_full, graphs 0-2 have the same seeds). Config: sim/configs/e2_robust.yaml.
+Code: commit 21beb5c (meta.json git.dirty = false).
+
+Figures (from results.csv of this run and the full run, no rerun):
+  figures/   python -m sim.robust experiments/E2/20261202-131616_robust experiments/E2/20261201-021649_full
+             fig_e2_robust_norm.{pdf,png}, robust_table.{csv,md}

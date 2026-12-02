@@ -307,6 +307,24 @@ candidates = hosts × top-1000 destinations (coverage 0.69), prior-only AUC 0.81
 - **E3:** connections needed for ≥ 50% detection power at 1% FPR: ε = 1e-1 → ~180,
   1e-2 → 45, 1e-3 → 16, 1e-4 → 6, 1e-5 → 3, 1e-6 → 2 (grid values). Real scans match the
   analytic power within 0.05; empirical FPR ≤ 0.02 with 200 trials.
+- **E2 robustness to destination popularity** (2026-12-02; `experiments/E2/20261202-131616_robust`,
+  `figures/robust_table.md`, `figures/fig_e2_robust_norm.*`): Zipf s ∈ {0.8, 1.0, 1.2}, light and
+  heavy, 3 graphs each (s = 1.0 from the full run, same seeds). Prior-only AUC and coverage move a
+  lot (0.763 → 0.856; 0.53 → 0.80), but normalized ΔAUC barely moves: at ε = 1e-2 light 0.01–0.02,
+  heavy 0.06–0.09; at 1e-3 light 0.08–0.10, heavy 0.27–0.33; at 1e-4 light 0.33–0.37, heavy
+  0.66–0.72; at 1e-5 0.78–0.95; at the smallest ε (≈ 1e-6) 0.99 for every s. Flatter popularity
+  (s = 0.8) leaks slightly more (≤ 0.03). Both qualitative claims hold for every s: leakage is small
+  at ε ≥ 1e-2 and approaches the exact-log bound below 1e-4, and heavier typical edges leak more at
+  every ε. Caveat: for heavy, "small" at 1e-2 means 6–9% of the possible gain, not zero. Only s was
+  varied; degree and connections-per-edge distributions remain TODO-cite placeholders.
+- **Memory needed per leakage target** (`experiments/E2/20261201-021649_full/figures/memory_table.md`;
+  bits per stored flow = 2m / flows per window, two rotating filters, k = 3): keeping normalized
+  ΔAUC below 0.10 needs ε ≥ 8.3e-4 (light), 3.6e-3 (mid), 6.0e-3 (heavy), i.e. at most ≈ 39 / 23 / 19
+  bits per flow; below 0.50 needs ε ≥ 4.9e-5 / 9.1e-5 / 2.9e-4, i.e. ≈ 102 / 83 / 56 bits per flow
+  with the 64-bit hash. The admitted share of unsolicited traffic equals ε. The IW hash needs a few
+  more bits as ε approaches its floor (e.g. 123 vs 102 for light at 0.50) and cannot reach mid's 0.50
+  target (9.1e-5 is below its floor 9.4e-5). Here "at most" is the privacy side: more bits per flow
+  means lower ε and more leakage.
 - **Known issues:**
   - Hybrid check, IW hash only: real scans ~1% above analytic in the Bloom term at moderate ε
     (a second symptom of the shared 32-bit state); ΔAUC impact ≤ 0.0012 (measured).
