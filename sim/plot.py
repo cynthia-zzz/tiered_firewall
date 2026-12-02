@@ -174,7 +174,8 @@ def fig_validation(run_dir, out, state="rotating", rep=0, max_m=4):
 
 # Ordinal ramp (one hue, light -> dark = high eps -> low eps); lightest steps skipped so every
 # line stays visible on white.
-EPS_RAMP = ["#86b6ef", "#5598e7", "#2a78d6", "#1c5cab", "#104281", "#0d366b", "#082447"]
+# First step darkened from #86b6ef (ramp 250) to #6da7ec (ramp 300) so eps = 0.1 survives print.
+EPS_RAMP = ["#6da7ec", "#5598e7", "#2a78d6", "#1c5cab", "#104281", "#0d366b", "#082447"]
 
 
 def fig_e3(rows, out):
@@ -205,11 +206,13 @@ def fig_e3(rows, out):
     ax.set_xlabel("connections c on the targeted edge in W", color=INK)
     ax.set_ylabel(f"detection power at FPR ≤ {float(rows[0]['fpr_target']):.0%}", color=INK)
     _style(ax)
-    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.22), ncol=2, frameon=False, fontsize=7.5)
-    fig.text(0.01, 0.995, f"E3, attacker Z2 (targeted pair), S = {int(rows[0]['S']):,} ports, binomial null "
-             "(discrete: achieved FPR shown). Overlay uses z = 2.33 (one-sided 1%); "
-             "the THESIS_CONTEXT §6 table used z = 3.", fontsize=7.5, color=MUTED, va="top")
-    fig.tight_layout(rect=(0, 0, 1, 0.95))
+    # No in-image caption (it goes in LaTeX: Z2 attacker, S, discrete binomial null with achieved
+    # FPR in the legend, z = 2.33 overlay vs z = 3 in the analysis table). Legend below, 3 columns,
+    # so the axes span the full figure width.
+    fig.tight_layout()
+    h, l = ax.get_legend_handles_labels()
+    fig.legend(h, l, loc="upper center", bbox_to_anchor=(0.5, 0.0), ncol=3, frameon=False,
+               fontsize=7.5, handlelength=1.8, columnspacing=1.2)
     for ext in ("png", "pdf"):
         fig.savefig(os.path.join(out, f"fig_e3_power.{ext}"), dpi=200, bbox_inches="tight")
     plt.close(fig)

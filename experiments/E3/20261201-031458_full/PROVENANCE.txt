@@ -8,6 +8,9 @@ Fixed in sim/run.py (git_info now runs before the run dir is created); results l
 Figures (all from results.csv, no rerun):
   figures/         original render (end labels overlap; c* without 1/(1-eps))
   figures_v2/      layout fixed; c* still without 1/(1-eps)
-  figures_v3/      CURRENT report figure: c* = z sqrt(S eps (1-eps)) / (1-eps), recomputed from
+  figures_v3/      corrected c* = z sqrt(S eps (1-eps)) / (1-eps), recomputed from
                    eps_actual, S, z (the saved c_star_z column predates the correction)
   figures_poster/  poster version (8 in wide, >= 14 pt), corrected c*
+  figures_v4/      CURRENT report figure: as v3, no in-image caption, legend below (3 cols),
+                   eps = 0.1 line darkened for print
+  figures_poster_v2/  CURRENT poster figure: eps = 0.1 line darkened for print
