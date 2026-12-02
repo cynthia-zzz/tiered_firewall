@@ -313,7 +313,8 @@ candidates = hosts × top-1000 destinations (coverage 0.69), prior-only AUC 0.81
   lot (0.763 → 0.856; 0.53 → 0.80), but normalized ΔAUC barely moves: at ε = 1e-2 light 0.01–0.02,
   heavy 0.06–0.09; at 1e-3 light 0.08–0.10, heavy 0.27–0.33; at 1e-4 light 0.33–0.37, heavy
   0.66–0.72; at 1e-5 0.78–0.95; at the smallest ε (≈ 1e-6) 0.99 for every s. Flatter popularity
-  (s = 0.8) leaks slightly more (≤ 0.03). Both qualitative claims hold for every s: leakage is small
+  (s = 0.8) leaks slightly more (≤ 0.04 vs s = 1.0, e.g. heavy at 1e-3: 0.33 vs 0.30; up to 0.067
+  between s = 0.8 and 1.2, heavy at 1e-4: 0.723 vs 0.656). Both qualitative claims hold for every s: leakage is small
   at ε ≥ 1e-2 and approaches the exact-log bound below 1e-4, and heavier typical edges leak more at
   every ε. Caveat: for heavy, "small" at 1e-2 means 6–9% of the possible gain, not zero. Only s was
   varied; degree and connections-per-edge distributions remain TODO-cite placeholders.
@@ -388,4 +389,12 @@ after-the-fact compromise, graph-level leakage, ε as both privacy knob and secu
   E3 range; measured minimum 2). Below ε ≈ 3.6e-7 (S·ε ≤ 0.01, so a non-edge matches no port with
   probability ≥ 99%), the threshold drops to t = 0 and one connection suffices. The §6 table's
   "1" at ε = 1e-6 is the continuous approximation.
+- **Poster results panel (not started; draft 2026-12-01).** Use the headline table only. Corrected
+  lines: busy edges leak first, "heavy leaks 3–5× more than light at ε = 1e-2 and 1e-3 (about 2× at 1e-4)" (not 3–7×,
+  and never unqualified: the ratio shrinks as both settings approach the exact-log bound);
+  "An edge used once can't be confirmed: across the tested range (ε ≥ 1e-6), it takes ≥ 2
+  connections" (not "never confirmable"). Formal register for all panels (decided 2026-12-02).
+- **Memory framing (2026-12-02):** a leakage target caps memory (more bits → lower ε → more
+  leakage). Poster/report line: "keeping leakage below 10% allows at most 19–39 bits per flow,
+  admitting 0.08–0.6% of unsolicited traffic." Report Ch. 8 §8.3 has Tables tab:robust and tab:memory.
 
