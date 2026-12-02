@@ -36,6 +36,23 @@ def git_info() -> dict:
     return {"commit": g("rev-parse", "HEAD"), "dirty": bool(g("status", "--porcelain"))}
 
 
+def public_path(arg: str) -> str:
+    """Make a command-line argument safe to commit: paths inside the repo become repo-relative
+    (forward slashes); absolute or outside-repo paths become "<outside repo>" so no local
+    username or folder layout is recorded. Non-path arguments pass through unchanged."""
+    looks_like_path = os.path.isabs(arg) or os.sep in arg or "/" in arg or os.path.exists(arg)
+    if not looks_like_path or arg.startswith("-"):
+        return arg
+    full = os.path.abspath(arg)
+    try:
+        rel = os.path.relpath(full, REPO)
+    except ValueError:                      # different drive on Windows
+        return "<outside repo>"
+    if rel == ".." or rel.startswith(".." + os.sep):
+        return "<outside repo>"
+    return rel.replace(os.sep, "/")
+
+
 def versions() -> dict:
     import matplotlib, scipy  # noqa: E401
     return {"python": sys.version.split()[0], "numpy": np.__version__, "scipy": scipy.__version__,
@@ -239,8 +256,9 @@ def main(argv=None) -> str:
     run_dir = make_run_dir(args.out, cfg)
     with open(os.path.join(run_dir, "config.yaml"), "w") as f:
         yaml.safe_dump(cfg, f, sort_keys=False)
-    meta = {"config_source": os.path.relpath(os.path.abspath(args.config), REPO),
-            "command": " ".join([os.path.basename(sys.executable), "-m", "sim.run", *sys.argv[1:]]),
+    meta = {"config_source": public_path(args.config),
+            "command": " ".join([os.path.basename(sys.executable), "-m", "sim.run",
+                                 *(public_path(a) for a in sys.argv[1:])]),
             "git": git, "versions": versions(), "jobs": args.jobs,
             "start": dt.datetime.now().isoformat(timespec="seconds")}
     t0 = time.time()
