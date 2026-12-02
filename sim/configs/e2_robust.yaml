@@ -1,0 +1,39 @@
+# E2 robustness check: does the shape of the E2 result depend on the placeholder destination
+# popularity (Zipf s)? Same as e2_full.yaml except: 3 graphs; light and heavy only; no keyed
+# states; destination popularity s in {0.8, 1.2} as workload variants (s = 1.0 is the full run
+# experiments/E2/20261201-021649_full). Same seeds per variant (common random numbers).
+# All TODO-cite caveats of e2_full.yaml apply.
+exp_id: E2
+desc: robust
+seed: 20261129
+n_reps: 3
+
+variants:
+  - {name: s0.8, workload: {dest_zipf_s: 0.8}}
+  - {name: s1.2, workload: {dest_zipf_s: 1.2}}
+
+workload:
+  n_hosts: 500                     # TODO-cite
+  n_dests: 10000                   # TODO-cite
+  dest_zipf_s: 1.0                 # overridden per variant
+  dest_ports: {443: 0.85, 80: 0.10, 53: 0.03, 22: 0.02}   # TODO-cite
+  host_degree: {dist: lognormal, mu: 3.0, sigma: 1.0}     # TODO-cite
+  conns_per_edge:
+    - {name: light, dist: zipf_trunc, s: 2.0, max: 1000}  # TODO-cite
+    - {name: heavy, dist: lognormal, mu: 2.0, sigma: 1.5} # TODO-cite
+  src_ports: {lo: 32768, hi: 60999}
+
+firewall:
+  k: 3
+  k_f: 2
+  epoch_s: 3600
+  m_grid: {min_log2: 10, max_log2: 32, eps_band: [3.0e-7, 0.2]}
+  states: [exact, rotating, rotating_wide, none]
+
+attack:
+  level: Z1
+  top_k_dests: 1000
+  scan_subsample: 3000
+  edge_alternative: c1
+  fpr: 0.01
+  top_n: 100

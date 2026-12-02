@@ -41,3 +41,11 @@ def validate(cfg: dict) -> None:
         names = [c["name"] for c in cfg["workload"]["conns_per_edge"]]
         if len(set(names)) != len(names):
             raise ValueError("conns_per_edge names must be unique")
+        vs = cfg.get("variants") or []
+        vnames = [str(v.get("name", "")) for v in vs]
+        if any(not n for n in vnames) or len(set(vnames)) != len(vnames):
+            raise ValueError("variants need unique, non-empty names")
+        for v in vs:
+            bad = set(v.get("workload", {})) - set(cfg["workload"])
+            if bad:
+                raise ValueError(f"variant {v['name']!r} overrides unknown workload keys {sorted(bad)}")

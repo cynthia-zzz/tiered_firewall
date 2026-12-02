@@ -12,6 +12,7 @@ Usage (repo root):  python -m sim.run sim/configs/e2_smoke.yaml [--jobs 4]
 from __future__ import annotations
 
 import argparse
+import copy
 import csv
 import datetime as dt
 import json
@@ -182,6 +183,10 @@ def run_unit(args):
               "rep": rep, "seed": seed, "k": k, "k_f": k_f, "epoch_s": epoch_s, "S": wl.S,
               "n_hosts": wl.n_hosts, "n_dests": len(wl.dest_ip), "top_k": top_k,
               "n_true_edges": wl.n_edges, "n_flows": len(wl.flow_edge), "n_cand": len(cand)}
+    vtag = ""
+    if unit.get("variant"):
+        common = {"variant": unit["variant"], "dest_zipf_s": float(wcfg["dest_zipf_s"]), **common}
+        vtag = f"{unit['variant']}__"
     rows, val = [], {}
     for state_kind in unit["states"]:
         sid = STATE_IDS[state_kind]
@@ -212,7 +217,7 @@ def run_unit(args):
                    "runtime_s": round(time.time() - t0, 3)}
             rows.append(row)
             if len(scan_idx):
-                tag = f"{conns['name']}__r{rep}__{state_kind}__m{m_bits}"
+                tag = f"{vtag}{conns['name']}__r{rep}__{state_kind}__m{m_bits}"
                 val[f"{tag}__x_scan"] = x[scan_idx]
                 val[f"{tag}__x_analytic"] = x_an
                 val[f"{tag}__label"] = cand.label[scan_idx]
@@ -224,21 +229,41 @@ def run_unit(args):
     return rows, val
 
 
+def variant_cfgs(cfg: dict) -> list[tuple[str | None, dict]]:
+    """Optional `variants: [{name, workload: {overrides}}]` (robustness runs). Each variant is
+    the base config with its workload keys overridden; same seeds (common random numbers).
+    Without `variants`, a single unnamed variant: behaviour identical to before."""
+    vs = cfg.get("variants")
+    if not vs:
+        return [(None, cfg)]
+    out = []
+    for v in vs:
+        c = copy.deepcopy(cfg)
+        c["workload"].update(v.get("workload", {}))
+        out.append((str(v["name"]), c))
+    return out
+
+
 def run_e2(cfg: dict, run_dir: str, jobs: int = 1) -> None:
-    grid = choose_m_grid(cfg)
+    grids, args = {}, []
+    for name, vc in variant_cfgs(cfg):
+        grid = choose_m_grid(vc)
+        grids[name or "base"] = grid
+        for u in plan_units(vc, grid):
+            u["variant"] = name
+            args.append((vc, u))
     with open(os.path.join(run_dir, "m_grid.json"), "w") as f:
-        json.dump(grid, f, indent=2)
-    units = plan_units(cfg, grid)
-    units.sort(key=lambda u: (not u["states"][0].startswith("keyed"), -len(u["m"])))  # slow first
-    print(f"[E2] {len(units)} units, jobs={jobs}", flush=True)
-    results = run_pool(run_unit, [(cfg, u) for u in units], jobs)
+        json.dump(grids if cfg.get("variants") else grids["base"], f, indent=2)
+    args.sort(key=lambda a: (not a[1]["states"][0].startswith("keyed"), -len(a[1]["m"])))  # slow first
+    print(f"[E2] {len(args)} units, jobs={jobs}", flush=True)
+    results = run_pool(run_unit, args, jobs)
     rows, val = [], {}
     for r, v in results:
         rows += r
         val.update(v)
     conn_order = {c["name"]: i for i, c in enumerate(cfg["workload"]["conns_per_edge"])}
-    rows.sort(key=lambda r: (conn_order[r["conn_setting"]], r["rep"], STATE_IDS[r["state"]],
-                             r["m_bits"] or 0))
+    rows.sort(key=lambda r: (r.get("variant", ""), conn_order[r["conn_setting"]], r["rep"],
+                             STATE_IDS[r["state"]], r["m_bits"] or 0))
     write_csv(os.path.join(run_dir, "results.csv"), rows)
     np.savez_compressed(os.path.join(run_dir, "scan_validation.npz"), **val)
 
