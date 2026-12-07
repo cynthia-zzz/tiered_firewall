@@ -13,4 +13,5 @@ Figures (all from results.csv, no rerun):
   figures_poster/  poster version (8 in wide, >= 14 pt), corrected c*
   figures_v4/      CURRENT report figure: as v3, no in-image caption, legend below (3 cols),
                    eps = 0.1 line darkened for print
-  figures_poster_v2/  CURRENT poster figure: eps = 0.1 line darkened for print
+  figures_poster_v2/  poster figure: eps = 0.1 line darkened for print
+  figures_poster_v3/  CURRENT poster figure: as v2, y-axis label "detection power (false-alarm rate <= 1%)"

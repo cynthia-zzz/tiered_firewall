@@ -326,7 +326,7 @@ def fig_e3_poster(rows, out):
         ax.set_xscale("log")
         ax.set_ylim(-0.02, 1.02)
         ax.set_xlabel("connections c on the targeted edge", color=INK)
-        ax.set_ylabel("detection power (FPR ≤ 1%)", color=INK)
+        ax.set_ylabel("detection power (false-alarm rate ≤ 1%)", color=INK)
         _style(ax)
         fig.tight_layout()
         fig.legend(*ax.get_legend_handles_labels(), loc="upper center", bbox_to_anchor=(0.5, 0.0),
