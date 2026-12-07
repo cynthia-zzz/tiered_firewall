@@ -302,7 +302,7 @@ candidates = hosts × top-1000 destinations (coverage 0.69), prior-only AUC 0.81
   `experiments/E2/20261201-021649_full/figures_v2/fig_e2_delta_auc.{pdf,png}`,
   `experiments/E3/20261201-031458_full/figures_v4/fig_e3_power.{pdf,png}`. Poster:
   `experiments/E2/20261201-021649_full/figures_poster_v2/fig_e2_poster_delta_auc_norm.*`,
-  `experiments/E3/20261201-031458_full/figures_poster_v2/fig_e3_poster.*`. Tag
+  `experiments/E3/20261201-031458_full/figures_poster_v3/fig_e3_poster.*`. Tag
   `fall-results-2026-12-01` points to c69c47c (the commit with these figures; not pushed).
 - **E3:** connections needed for ≥ 50% detection power at 1% FPR: ε = 1e-1 → ~180,
   1e-2 → 45, 1e-3 → 16, 1e-4 → 6, 1e-5 → 3, 1e-6 → 2 (grid values). Real scans match the

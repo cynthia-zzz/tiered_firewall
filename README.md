@@ -206,7 +206,7 @@ firewall state) and E3 (connections needed to detect one edge) are done. Results
 |---|---|---|
 | E2 | `experiments/E2/20261201-021649_full/` | `figures_v2/` (report), `figures_poster_v2/` (poster), `figures/headline_table.md`, `figures/memory_table.md` |
 | E2 robustness (Zipf s) | `experiments/E2/20261202-131616_robust/` | `figures/fig_e2_robust_norm.*`, `figures/robust_table.md` |
-| E3 | `experiments/E3/20261201-031458_full/` | `figures_v4/` (report), `figures_poster_v2/` (poster) |
+| E3 | `experiments/E3/20261201-031458_full/` | `figures_v4/` (report), `figures_poster_v3/` (poster) |
 
 Each run directory holds its frozen `config.yaml`, `meta.json` (commit, package versions),
 `results.csv` and a `PROVENANCE.txt` listing which figure folders are current.
